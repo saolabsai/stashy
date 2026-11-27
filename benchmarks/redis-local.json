@@ -1,0 +1,191 @@
+{
+  "date": "2026-11-28",
+  "fixture": "chunkferry_bench: 10000 x 384 float32, tenant demo includes 9999 rows, k=5",
+  "cpu": "Intel Core i7-11800H, 16 logical CPUs",
+  "container_runtime": "Podman 6.0.2 (WSL2)",
+  "redis": "8.2.11, Search 8.2.13",
+  "redis_image": "docker.io/library/redis@sha256:0e125214188816ac08e22435c7a5f58c61b8cbd3251d62e380d14fdf7659cd87",
+  "pg_image": "docker.io/pgvector/pgvector@sha256:1d50c689b0a6511b9ea0a15615281c81a59fd04a08eb35057ec8646fb3a2118a",
+  "rust_image": "docker.io/library/rust@sha256:4f572135209e89d488fadb81d8a07309857f9b9c5280b54c85a44b71629e8cca",
+  "profiled_first_timed_query": {
+    "forced_hnsw": "HYBRID_BATCHES",
+    "automatic_hnsw": "HYBRID_ADHOC_BF"
+  },
+  "four_way_run": {
+    "engines": [
+      {
+        "engine": "ChunkFerry",
+        "ordered_matches": 600,
+        "overlap": 3000,
+        "pooled": {
+          "median_ms": 1.8858815,
+          "p95_ms": 4.6660520000000005
+        },
+        "recall_at_5": 1.0,
+        "rounds": [
+          {
+            "median_ms": 1.6190604999999998,
+            "p95_ms": 3.578761
+          },
+          {
+            "median_ms": 2.686886,
+            "p95_ms": 5.620415
+          },
+          {
+            "median_ms": 1.8868905,
+            "p95_ms": 4.197992999999999
+          }
+        ]
+      },
+      {
+        "engine": "Redis FLAT",
+        "ordered_matches": 600,
+        "overlap": 3000,
+        "pooled": {
+          "median_ms": 1.8994095,
+          "p95_ms": 4.847893
+        },
+        "recall_at_5": 1.0,
+        "rounds": [
+          {
+            "median_ms": 1.635034,
+            "p95_ms": 3.4425329999999996
+          },
+          {
+            "median_ms": 2.488226,
+            "p95_ms": 6.75307
+          },
+          {
+            "median_ms": 1.950301,
+            "p95_ms": 4.296454
+          }
+        ]
+      },
+      {
+        "engine": "Redis HNSW auto",
+        "ordered_matches": 600,
+        "overlap": 3000,
+        "pooled": {
+          "median_ms": 3.1498375000000003,
+          "p95_ms": 7.874315
+        },
+        "recall_at_5": 1.0,
+        "rounds": [
+          {
+            "median_ms": 2.6498455,
+            "p95_ms": 5.093521999999999
+          },
+          {
+            "median_ms": 4.486664,
+            "p95_ms": 9.402728000000002
+          },
+          {
+            "median_ms": 3.186437,
+            "p95_ms": 7.138554
+          }
+        ]
+      },
+      {
+        "engine": "Redis HNSW batches",
+        "ordered_matches": 230,
+        "overlap": 2519,
+        "pooled": {
+          "median_ms": 0.7697035,
+          "p95_ms": 2.055879
+        },
+        "recall_at_5": 0.8396666666666667,
+        "rounds": [
+          {
+            "median_ms": 0.6106775,
+            "p95_ms": 1.442113
+          },
+          {
+            "median_ms": 0.9999470000000001,
+            "p95_ms": 2.7727
+          },
+          {
+            "median_ms": 0.7817050000000001,
+            "p95_ms": 1.7460360000000001
+          }
+        ]
+      }
+    ],
+    "max_exact_score_delta": 2.3841857554884882E-07,
+    "queries": 600,
+    "warmups": 30
+  },
+  "exploratory_three_way_run": {
+    "engines": [
+      {
+        "engine": "ChunkFerry",
+        "pooled": {
+          "median_ms": 1.7313285,
+          "p95_ms": 3.764423
+        },
+        "rounds": [
+          {
+            "median_ms": 1.659514,
+            "p95_ms": 3.436486
+          },
+          {
+            "median_ms": 1.711151,
+            "p95_ms": 3.74801
+          },
+          {
+            "median_ms": 1.808918,
+            "p95_ms": 3.933061
+          }
+        ]
+      },
+      {
+        "engine": "Redis FLAT",
+        "pooled": {
+          "median_ms": 1.724256,
+          "p95_ms": 3.482675
+        },
+        "rounds": [
+          {
+            "median_ms": 1.7196515,
+            "p95_ms": 3.485416
+          },
+          {
+            "median_ms": 1.6957295000000001,
+            "p95_ms": 2.897579
+          },
+          {
+            "median_ms": 1.7766549999999999,
+            "p95_ms": 3.642856
+          }
+        ]
+      },
+      {
+        "engine": "Redis HNSW",
+        "pooled": {
+          "median_ms": 2.270373,
+          "p95_ms": 4.259831
+        },
+        "rounds": [
+          {
+            "median_ms": 2.257116,
+            "p95_ms": 4.171391
+          },
+          {
+            "median_ms": 2.19293,
+            "p95_ms": 4.348612
+          },
+          {
+            "median_ms": 2.3410815,
+            "p95_ms": 4.0442730000000005
+          }
+        ]
+      }
+    ],
+    "exact_order_matches": 600,
+    "hnsw_order_matches": 600,
+    "hnsw_recall_at_5": 1.0,
+    "hnsw_top5_overlap": 3000,
+    "max_exact_score_delta": 2.3841857554884882E-07,
+    "queries": 600,
+    "warmups": 30
+  }
+}
