@@ -1,8 +1,24 @@
-# Stashy
+# <img src="assets/stashy-logo.png" width="56" height="56" align="center" alt=""> Stashy
 
 Stashy keeps a searchable copy of your Qdrant collection or pgvector table in a Rust process on the same machine as your application. It preloads the text and embeddings, then answers top-k cosine searches over loopback. Each result includes the passage and its source ID, ready to use in a model prompt.
 
-**Why use it if you already have Redis?** If Redis already indexes your passages and stays in sync with your source, it can serve this workload well. Stashy is useful when your passages live in Qdrant or pgvector and you want a local reader with the loading and refresh code already built in. In a 10,000-passage test, Stashy and Redis FLAT returned the same five passages in the same order on all 600 queries, with median retrieval times of 1.89 ms and 1.90 ms respectively. [Redis comparison and benchmark method](BENCHMARKS.md#stashy-and-redis-search)
+## Stashy vs Qdrant
+
+**Use Stashy** when an application repeatedly searches the same collection and can refresh it periodically. Once loaded, Stashy can return passages even during a Qdrant outage. **Query Qdrant directly** when changes must appear on the next search, you need richer filters, or you want approximate search over an indexed collection.
+
+On 600 local queries over 10,000 passages, **Stashy and Qdrant exact returned the same top five passages in the same order every time**. Exact-search latency was similar. Qdrant's approximate search had the lowest latency and recovered 2,452 of the 3,000 exact top-five results.
+
+| Search mode | Median latency | p95 latency | Recall@5 |
+| --- | ---: | ---: | ---: |
+| Stashy · exact | 1.81 ms | 3.34 ms | 100% |
+| Qdrant 1.15.3 · exact | 1.84 ms | 3.15 ms | 100% |
+| Qdrant 1.15.3 · approximate (`hnsw_ef=64`) | 1.29 ms | 2.47 ms | 81.7% |
+
+One client searched 384-dimensional synthetic vectors over loopback after a 3.25-second Stashy preload. The timings cover warm retrieval and response decoding. [Reproduce the comparison](BENCHMARKS.md#stashy-and-qdrant) · [Round-by-round results](benchmarks/qdrant-local.json)
+
+## Stashy vs Redis
+
+If Redis already indexes your passages and stays in sync with your source, it can serve this workload well. Stashy is useful when your passages live in Qdrant or pgvector and you want a local reader with the loading and refresh code already built in. In a 10,000-passage test, Stashy and Redis FLAT returned the same five passages in the same order on all 600 queries, with median retrieval times of 1.89 ms and 1.90 ms respectively. [Redis comparison and benchmark method](BENCHMARKS.md#stashy-and-redis-search)
 
 ## When Stashy helps
 
@@ -15,16 +31,7 @@ Consider a support assistant that answers thousands of questions from a manual p
 | A change must appear on the very next request | Query the main database directly. Stashy serves the last successful load, including passages deleted upstream since that load. |
 | Large collections, rich filters or many simultaneous requests | Query the database's indexes directly. Stashy scans every vector for one tenant and handles one request at a time. Qdrant supports HNSW and payload indexes. Pgvector supports HNSW, IVFFlat and SQL filters. [Qdrant indexing](https://qdrant.tech/documentation/manage-data/indexing/) · [pgvector indexing](https://github.com/pgvector/pgvector#indexing) |
 
-### Measured retrieval latency
-
-Each row compares a local database with a warmed Stashy process reading the same passages. Both runs used 10,000 synthetic 384-dimensional vectors, exact cosine search and one client. All five passages matched in rank order across each pair. The two experiments used different clients and fixtures.
-
-| Source | Timed queries | Direct median | Stashy median | Direct p95 | Stashy p95 |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Qdrant 1.15.3 | 600 | 1.84 ms | 1.81 ms | 3.15 ms | 3.34 ms |
-| PostgreSQL + pgvector | 100 | 6.20 ms | 1.64 ms | 7.84 ms | 2.62 ms |
-
-With approximate search enabled, Qdrant reached a 1.29 ms median and recovered 81.7% of the exact top-five passages. These figures cover retrieval and response decoding. Embedding generation, model inference and startup take additional time. [Qdrant results and reproduction steps](BENCHMARKS.md#stashy-and-qdrant) · [pgvector benchmark](BENCHMARKS.md#reproduce-the-pgvector-comparison)
+In a separate 100-query test with PostgreSQL and pgvector, median retrieval took 6.20 ms directly and 1.64 ms through Stashy. The p95 values were 7.84 ms and 2.62 ms respectively. Both paths returned the same top-five passages in order. [pgvector benchmark](BENCHMARKS.md#reproduce-the-pgvector-comparison)
 
 ## Run
 
