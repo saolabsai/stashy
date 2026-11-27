@@ -1,0 +1,102 @@
+{
+  "date": "2026-11-28",
+  "stashy_commit": "adb6509c7e12dbe3e95c1c1fe89ac7dcdc60a4ce",
+  "cpu": "Intel Core i7-11800H, 16 logical CPUs visible",
+  "environment": "Podman 6.0.2 on WSL2, persistent loopback HTTP, one client, release build with Rust 1.90.0",
+  "qdrant_image": "docker.io/qdrant/qdrant@sha256:0e2f3afc4179ac7a2ff03c2f1485125d0a28d8705b4eababf8ccd11d068f6e56",
+  "rust_image": "docker.io/library/rust@sha256:4f572135209e89d488fadb81d8a07309857f9b9c5280b54c85a44b71629e8cca",
+  "stashy_preload_seconds": 3.25,
+  "measured_run": {
+    "collection": "stashy_qdrant_bench",
+    "dimensions": 384,
+    "engines": [
+      {
+        "engine": "Stashy exact",
+        "ordered_matches": 600,
+        "overlap": 3000,
+        "pooled": {
+          "median_ms": 1.8123554999999998,
+          "p95_ms": 3.3433439999999996
+        },
+        "recall_at_5": 1.0,
+        "rounds": [
+          {
+            "median_ms": 1.8847035,
+            "p95_ms": 3.754816
+          },
+          {
+            "median_ms": 1.7795199999999998,
+            "p95_ms": 2.877879
+          },
+          {
+            "median_ms": 1.7798415,
+            "p95_ms": 3.270966
+          }
+        ]
+      },
+      {
+        "engine": "Qdrant exact",
+        "ordered_matches": 600,
+        "overlap": 3000,
+        "pooled": {
+          "median_ms": 1.8392309999999998,
+          "p95_ms": 3.1484080000000003
+        },
+        "recall_at_5": 1.0,
+        "rounds": [
+          {
+            "median_ms": 1.901968,
+            "p95_ms": 3.224401
+          },
+          {
+            "median_ms": 1.8181729999999998,
+            "p95_ms": 3.170903
+          },
+          {
+            "median_ms": 1.8012595,
+            "p95_ms": 2.856849
+          }
+        ]
+      },
+      {
+        "engine": "Qdrant HNSW eligible",
+        "ordered_matches": 223,
+        "overlap": 2452,
+        "pooled": {
+          "median_ms": 1.287956,
+          "p95_ms": 2.4685710000000003
+        },
+        "recall_at_5": 0.8173333333333334,
+        "rounds": [
+          {
+            "median_ms": 1.411748,
+            "p95_ms": 2.632522
+          },
+          {
+            "median_ms": 1.2705790000000001,
+            "p95_ms": 2.571869
+          },
+          {
+            "median_ms": 1.264485,
+            "p95_ms": 2.219655
+          }
+        ]
+      }
+    ],
+    "hnsw_config": {
+      "ef_construct": 100,
+      "full_scan_threshold": 10,
+      "m": 16,
+      "max_indexing_threads": 0,
+      "on_disk": false
+    },
+    "hnsw_ef": 64,
+    "indexed_vectors": 10000,
+    "max_exact_score_delta": 3.154975892760703E-07,
+    "points": 10000,
+    "qdrant_version": "1.15.3",
+    "queries": 600,
+    "segments": 2,
+    "warmups": 30
+  }
+}

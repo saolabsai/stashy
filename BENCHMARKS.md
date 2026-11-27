@@ -1,6 +1,40 @@
 # Retrieval benchmarks
 
-Stashy was called ChunkFerry when these benchmarks ran. The saved measurements and the `chunkferry_bench` fixture use that earlier name.
+Some earlier runs used the name ChunkFerry. Their saved measurements and the `chunkferry_bench` pgvector fixture retain that name.
+
+## Stashy and Qdrant
+
+On November 28, 2026, Stashy and direct Qdrant exact search returned the same five passages in the same order on **600 of 600 queries**. Their medians were close, and Qdrant exact had the lower p95. Enabling approximate search in Qdrant gave the lowest latency in this run and recovered **81.7%** of the exact top-five passages.
+
+| Retrieval path | Median | p95 | Exact passages recovered | All five in exact order |
+| --- | ---: | ---: | ---: | ---: |
+| Stashy, exact cosine | 1.81 ms | 3.34 ms | 3,000 / 3,000 | 600 / 600 |
+| Qdrant, exact cosine reference | 1.84 ms | 3.15 ms | 3,000 / 3,000 | 600 / 600 |
+| Qdrant, approximate search with `hnsw_ef=64` | 1.29 ms | 2.47 ms | 2,452 / 3,000 | 223 / 600 |
+
+**Workload.** A deterministic fixture contains 10,000 synthetic 384-dimensional float32 vectors with source IDs and passage text. One tenant owns 9,999 points and the query filter selects that tenant. Each query blends two fixture vectors in a 75/25 ratio. All three paths return scores, IDs, source IDs and text. Recall measures how many of Qdrant exact's five passages each path recovered, regardless of rank. The ordered check also requires the same rank, source ID and text.
+
+**Index and preload.** Qdrant 1.15.3 reported a healthy collection with all 10,000 vectors indexed before Stashy loaded it. The collection has a keyword payload index on `tenant_id` and a cosine HNSW index with `m=16`, `ef_construct=100` and `full_scan_threshold=10`. The direct calls use the same endpoint and tenant filter, with `exact=true` for the reference and `exact=false, hnsw_ef=64` for approximate search. Stashy's startup preload took 3.25 seconds. [Qdrant query API](https://api.qdrant.tech/api-reference/search/query-points)
+
+**Timing.** A single Rust client sent 30 warmup queries per path, then three rounds of 200 timed queries. Request order rotated across all six permutations. Timing covers JSON serialization, persistent loopback HTTP, retrieval, response decoding and conversion to a common passage format. Query generation, index construction and preload were outside the timer. The Linux containers ran in Podman 6.0.2 on WSL2 with 16 logical CPUs visible on an Intel Core i7-11800H. The application and client used Rust 1.90.0 release builds. These results cover one corpus size, one client and one filter selectivity. [Round-by-round results, image digests and settings](benchmarks/qdrant-local.json)
+
+### Reproduce the Qdrant run
+
+From the project directory, start a disposable Qdrant instance on a free local port, then seed the collection once and start Stashy. The seeder creates `stashy_qdrant_bench` and waits for indexing to finish.
+
+```sh
+docker run -d --rm --name stashy-qdrant-benchmark -p 127.0.0.1:6333:6333 qdrant/qdrant:v1.15.3
+cargo run --release --locked --example compare_qdrant -- seed
+cargo run --release --locked -- qdrant stashy_qdrant_bench
+```
+
+Once Stashy reports its preload count, run the client in another shell from the same directory.
+
+```sh
+cargo run --release --locked --example compare_qdrant -- run > qdrant-run.json
+```
+
+The client uses `QDRANT_URL` and `STASHY_URL` if set. Their defaults are `http://127.0.0.1:6333` and `http://127.0.0.1:7433`. Stop Stashy with Ctrl+C and stop the disposable database with `docker stop stashy-qdrant-benchmark`. [Rust benchmark client](examples/compare_qdrant.rs)
 
 ## Stashy and Redis Search
 
@@ -29,7 +63,7 @@ cargo run --release --locked --example compare_redis
 
 The client loads both Redis indexes, waits for 10,000 indexed documents in each, and prints latency and recall as JSON. It requires a fresh Redis instance on each run. [Rust comparison client](examples/compare_redis.rs)
 
-## Direct database searches
+## Earlier direct database searches
 
 Two separate experiments compared Stashy with direct search against its own source. Each used a release build in Linux containers on the same machine, persistent loopback connections, 10 warmups and 100 timed queries. Each query asked for five passages from a tenant with 9,999 chunks in a collection of 10,000. Each vector had 384 dimensions. Requests ran one at a time and alternated which path went first.
 

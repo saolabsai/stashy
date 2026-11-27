@@ -17,14 +17,14 @@ Consider a support assistant that answers thousands of questions from a manual p
 
 ### Measured retrieval latency
 
-Each row compares a local database with a warmed Stashy process reading the same passages. Each run used 10,000 synthetic 384-dimensional vectors, exact cosine search, one client and 100 timed queries. All five passages matched in rank order across each pair. The Qdrant and pgvector experiments used different clients and fixtures.
+Each row compares a local database with a warmed Stashy process reading the same passages. Both runs used 10,000 synthetic 384-dimensional vectors, exact cosine search and one client. All five passages matched in rank order across each pair. The two experiments used different clients and fixtures.
 
-| Source | Direct median | Stashy median | Direct p95 | Stashy p95 |
-| --- | ---: | ---: | ---: | ---: |
-| Qdrant | 3.04 ms | 2.31 ms | 5.58 ms | 3.97 ms |
-| PostgreSQL + pgvector | 6.20 ms | 1.64 ms | 7.84 ms | 2.62 ms |
+| Source | Timed queries | Direct median | Stashy median | Direct p95 | Stashy p95 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Qdrant 1.15.3 | 600 | 1.84 ms | 1.81 ms | 3.15 ms | 3.34 ms |
+| PostgreSQL + pgvector | 100 | 6.20 ms | 1.64 ms | 7.84 ms | 2.62 ms |
 
-These figures cover retrieval and response decoding. Embedding generation, model inference and startup take additional time. [Benchmark method and reproduction](BENCHMARKS.md)
+With approximate search enabled, Qdrant reached a 1.29 ms median and recovered 81.7% of the exact top-five passages. These figures cover retrieval and response decoding. Embedding generation, model inference and startup take additional time. [Qdrant results and reproduction steps](BENCHMARKS.md#stashy-and-qdrant) · [pgvector benchmark](BENCHMARKS.md#reproduce-the-pgvector-comparison)
 
 ## Run
 
